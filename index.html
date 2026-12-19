@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punjab king6564</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0;text-align:left}
+.name{width:90px}.track{flex:1;background:#333;height:34px;border-radius:8px}
+.fill{background:#f5b301;height:34px;border-radius:8px}
+.num{width:40px;font-weight:bold}
+.day{background:#1c1c1c;padding:16px;border-radius:14px;margin:18px 0}
+</style>
+</head>
+<body>
+<h1>Punjab king6564</h1>
+<div id="app">Loading...</div>
+<script>
+const cities=[["atari","Atari"],["fzr","Firozpur"],["jalandhar","Jalandhar"],["asr","Amritsar"]];
+fetch("https://firestore.googleapis.com/v1/projects/punjab-king6564/databases/(default)/documents/daily_count?pageSize=100")
+.then(r=>r.json()).then(d=>{
+ let docs=(d.documents||[]).sort((a,b)=>b.name.localeCompare(a.name));
+ document.getElementById("app").innerHTML=docs.map(doc=>{
+  let f=doc.fields||{}, date=(f.date&&f.date.stringValue)||doc.name.split("/").pop();
+  let rows=cities.map(([k,n])=>{
+   let v=parseInt((f[k]&&f[k].stringValue)||0);
+   return `<div class="bar"><div class="name">${n}</div><div class="track"><div class="fill" style="width:${Math.min(v*5,100)}%"></div></div><div class="num">${String(v).padStart(2,"0")}</div></div>`;
+  }).join("");
+  return `<div class="day"><h2>${date}</h2>${rows}</div>`;
+ }).join("")||"No data";
+});
+</script>
+</body>
+</html>
