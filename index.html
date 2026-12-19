@@ -1,35 +1,44 @@
 <!DOCTYPE html>
-<html lang="pa">
-<head>
-<meta charset="UTF-8">
+<html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Punjab king6564</title>
+<title>OPD Count</title>
 <style>
-body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
-.bar{display:flex;align-items:center;gap:10px;margin:14px 0;text-align:left}
-.name{width:90px}.track{flex:1;background:#333;height:34px;border-radius:8px}
-.fill{background:#f5b301;height:34px;border-radius:8px}
-.num{width:40px;font-weight:bold}
-.day{background:#1c1c1c;padding:16px;border-radius:14px;margin:18px 0}
-</style>
-</head>
-<body>
-<h1>Punjab king6564</h1>
-<div id="app">Loading...</div>
+body{font-family:Arial;margin:10px}
+h2{text-align:center}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #999;padding:8px;text-align:center}
+th{background:#1976d2;color:white}
+td:first-child{font-weight:bold}
+</style></head><body>
+<h2 id="t"></h2>
+<table><thead><tr>
+<th>Tareekh</th><th>Atari</th><th>Amritsar</th><th>Firozpur</th><th>Jalandhar</th>
+</tr></thead><tbody id="b"></tbody></table>
 <script>
-const cities=[["atari","Atari"],["fzr","Firozpur"],["jalandhar","Jalandhar"],["asr","Amritsar"]];
+const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+t.textContent="OPD Count - "+now.toLocaleString("en",{month:"long"})+" "+y;
+const days=new Date(y,m+1,0).getDate();
+let data={};
+function draw(){
+b.innerHTML="";
+for(let d=1;d<=days;d++){
+let x=data[d]||{};
+let v=k=>x[k]??"--";
+b.innerHTML+="<tr><td>"+String(d).padStart(2,"0")+"</td><td>"+v("atari")+"</td><td>"+v("asr")+"</td><td>"+v("fzr")+"</td><td>"+v("jalandhar")+"</td></tr>";
+}}
+draw();
 fetch("https://firestore.googleapis.com/v1/projects/punjab-king6564/databases/(default)/documents/daily_count?pageSize=100")
-.then(r=>r.json()).then(d=>{
- let docs=(d.documents||[]).sort((a,b)=>b.name.localeCompare(a.name));
- document.getElementById("app").innerHTML=docs.map(doc=>{
-  let f=doc.fields||{}, date=(f.date&&f.date.stringValue)||doc.name.split("/").pop();
-  let rows=cities.map(([k,n])=>{
-   let v=parseInt((f[k]&&f[k].stringValue)||0);
-   return `<div class="bar"><div class="name">${n}</div><div class="track"><div class="fill" style="width:${Math.min(v*5,100)}%"></div></div><div class="num">${String(v).padStart(2,"0")}</div></div>`;
-  }).join("");
-  return `<div class="day"><h2>${date}</h2>${rows}</div>`;
- }).join("")||"No data";
+.then(r=>r.json()).then(j=>{
+(j.documents||[]).forEach(doc=>{
+let f=doc.fields||{},o={};
+for(let k in f)o[k]=f[k].integerValue??f[k].stringValue??f[k].doubleValue;
+let s=String(o.date||doc.name.split("/").pop());
+let n=s.match(/\d+/g)||[];
+let day,mon,yr;
+if(n[0]&&n[0].length==4){yr=+n[0];mon=+n[1]-1;day=+n[2]}
+else{day=+n[0];mon=+(n[1]||m+1)-1;yr=+(n[2]||y)}
+if(mon==m&&yr==y)data[day]=o;
 });
-</script>
-</body>
-</html>
+draw();
+});
+</script></body></html>
