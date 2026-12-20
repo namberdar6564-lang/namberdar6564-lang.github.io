@@ -1,34 +1,78 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OPD Count</title>
+<title>PunjabKing6564 OPD Count</title>
+<meta name="description" content="PunjabKing6564 OPD Count. Atari, Amritsar, Firozpur te Jalandhar de roz de mareejan da count dekho.">
+<meta name="keywords" content="punjabking6564, punjab king 6564, OPD count, Atari, Amritsar, Firozpur, Jalandhar">
 <style>
 body{font-family:Arial;margin:10px}
 h2{text-align:center}
-table{width:100%;border-collapse:collapse}
+.info{text-align:center;color:#555}
+table{width:100%;border-collapse:collapse;margin-top:15px}
 th,td{border:1px solid #999;padding:8px;text-align:center}
 th{background:#1976d2;color:white}
 td:first-child{font-weight:bold}
+.row{display:flex;gap:5px;margin:6px 0}
+.row input{flex:1;padding:10px;font-size:16px;min-width:0}
+.row button{padding:10px 14px;background:#2e7d32;color:white;border:0;font-size:16px}
+#date{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
+#form{display:none}
+#lock{display:none}
 </style></head><body>
-<h2 id="t"></h2>
+<h2 id="t" onclick="tap()"></h2>
+<p class="info">PunjabKing6564 OPD Count, Atari, Amritsar, Firozpur te Jalandhar de roz de mareejan da count</p>
+<div class="row" id="lock">
+<input type="password" id="pass" placeholder="Password likho">
+<button onclick="unlock()">Kholo</button>
+</div>
+<div id="form">
+<label>Tareekh chuno</label>
+<input type="date" id="date">
+<div class="row"><input type="number" id="atari" placeholder="Atari, 6 vje to pehla"><button onclick="save('atari')">Save</button></div>
+<div class="row"><input type="number" id="asr" placeholder="Amritsar, 9 vje to pehla"><button onclick="save('asr')">Save</button></div>
+<div class="row"><input type="number" id="fzr" placeholder="Firozpur, 12 vje to pehla"><button onclick="save('fzr')">Save</button></div>
+<div class="row"><input type="number" id="jalandhar" placeholder="Jalandhar, 3 vje to pehla"><button onclick="save('jalandhar')">Save</button></div>
+</div>
+<p id="msg" style="text-align:center;font-weight:bold"></p>
 <table><thead><tr>
 <th>Tareekh</th><th>Atari</th><th>Amritsar</th><th>Firozpur</th><th>Jalandhar</th>
 </tr></thead><tbody id="b"></tbody></table>
 <script>
+let taps=0;
+function tap(){
+taps++;
+if(taps>=5){lock.style.display="flex";taps=0}
+}
+function showForm(){
+lock.style.display="none";
+form.style.display="block";
+}
+function unlock(){
+if(pass.value.trim().toLowerCase()=="gurshabadsingh"){
+localStorage.setItem("pk6564","1");
+showForm();
+msg.textContent="";
+}else{
+msg.textContent="Password galat hai";
+}
+}
+if(localStorage.getItem("pk6564")=="1")showForm();
 const now=new Date(),y=now.getFullYear(),m=now.getMonth();
-t.textContent="OPD Count - "+now.toLocaleString("en",{month:"long"})+" "+y;
+t.textContent="PunjabKing6564 OPD Count - "+now.toLocaleString("en",{month:"long"})+" "+y;
+date.value=now.getFullYear()+"-"+String(m+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 const days=new Date(y,m+1,0).getDate();
 let data={};
 function draw(){
 b.innerHTML="";
 for(let d=1;d<=days;d++){
 let x=data[d]||{};
-let v=k=>x[k]??"--";
+let v=k=>x[k]??"?";
 b.innerHTML+="<tr><td>"+String(d).padStart(2,"0")+"</td><td>"+v("atari")+"</td><td>"+v("asr")+"</td><td>"+v("fzr")+"</td><td>"+v("jalandhar")+"</td></tr>";
 }}
-draw();
+function load(){
 fetch("https://firestore.googleapis.com/v1/projects/punjab-king6564/databases/(default)/documents/daily_count?pageSize=100")
 .then(r=>r.json()).then(j=>{
+data={};
 (j.documents||[]).forEach(doc=>{
 let f=doc.fields||{},o={};
 for(let k in f)o[k]=f[k].integerValue??f[k].stringValue??f[k].doubleValue;
@@ -41,4 +85,21 @@ if(mon==m&&yr==y)data[day]=o;
 });
 draw();
 });
+}
+draw();load();
+function save(k){
+let d=date.value;
+let val=document.getElementById(k).value;
+if(!d){msg.textContent="Pehla tareekh chuno";return}
+if(val===""){msg.textContent="Pehla number likho";return}
+let fields={date:{stringValue:d}};
+fields[k]={integerValue:String(val)};
+msg.textContent="Save ho reha hai...";
+fetch("https://firestore.googleapis.com/v1/projects/punjab-king6564/databases/(default)/documents/daily_count/"+d+"?updateMask.fieldPaths=date&updateMask.fieldPaths="+k,{
+method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})
+}).then(r=>{
+if(r.ok){msg.textContent="Save ho gaya";load()}
+else msg.textContent="Save nahi hoya, mainu photo bhejo";
+});
+}
 </script></body></html>
